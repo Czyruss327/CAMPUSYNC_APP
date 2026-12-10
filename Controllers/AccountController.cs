@@ -12,20 +12,22 @@ namespace Campusync.Controllers;
 public sealed class AccountController(CampusDbContext db, PasswordHasher<AppUser> hasher, IConfiguration config) : Controller
 {
     [HttpGet]
-    public IActionResult Login(string? returnUrl = null) { ViewBag.ReturnUrl = returnUrl; return View(new LoginModel()); }
+    public IActionResult Login() => View(new LoginModel());
 
     [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> Login(LoginModel model, string? returnUrl = null)
+    public async Task<IActionResult> Login(LoginModel model)
     {
         if (!ModelState.IsValid) return View(model);
-        var user = await db.Users.FirstOrDefaultAsync(x => x.Email == model.Email.Trim().ToLower());
-        if (user is null || hasher.VerifyHashedPassword(user, user.PasswordHash, model.Password) == PasswordVerificationResult.Failed)
+        var email = (model.Email ?? "").Trim().ToLowerInvariant();
+        var user = await db.Users.FirstOrDefaultAsync(x => x.Email.ToLower() == email);
+        if (user is null
+            || hasher.VerifyHashedPassword(user, user.PasswordHash, model.Password) == PasswordVerificationResult.Failed
+            || (model.LoginAs == "Admin") != (user.UserType == "Admin"))
         {
-            ModelState.AddModelError("", "Invalid email or password.");
+            ModelState.AddModelError("", "The email, password, or selected account type is incorrect.");
             return View(model);
         }
         await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, UserClaims.Principal(user));
-        if (!string.IsNullOrWhiteSpace(returnUrl) && Url.IsLocalUrl(returnUrl)) return Redirect(returnUrl);
         return RedirectToAction("Index", user.UserType == "Admin" ? "Admin" : "Home");
     }
 
@@ -35,15 +37,19 @@ public sealed class AccountController(CampusDbContext db, PasswordHasher<AppUser
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Register(RegisterModel model)
     {
-        var domain = config["InstitutionalEmailDomain"] ?? "pup.edu.ph";
-        if (!model.Email.Trim().EndsWith("@" + domain, StringComparison.OrdinalIgnoreCase))
+        var domain = (config["InstitutionalEmailDomain"] ?? "pup.edu.ph").Trim().TrimStart('@');
+        var email = (model.Email ?? "").Trim().ToLowerInvariant();
+        var fullName = (model.FullName ?? "").Trim();
+        if (!email.EndsWith("@" + domain, StringComparison.OrdinalIgnoreCase))
             ModelState.AddModelError(nameof(model.Email), $"Use your institutional email ending in @{domain}.");
+        if (fullName.Length < 2)
+            ModelState.AddModelError(nameof(model.FullName), "Enter a full name with at least 2 characters.");
         if (!new[] { "Student", "Faculty" }.Contains(model.UserType))
             ModelState.AddModelError(nameof(model.UserType), "Choose Student or Faculty.");
-        if (await db.Users.AnyAsync(x => x.Email == model.Email.Trim().ToLowerInvariant()))
+        if (email.Length > 0 && await db.Users.AnyAsync(x => x.Email.ToLower() == email))
             ModelState.AddModelError(nameof(model.Email), "An account with this email already exists.");
         if (!ModelState.IsValid) return View(model);
-        var user = new AppUser { FullName = model.FullName.Trim(), Email = model.Email.Trim().ToLowerInvariant(), UserType = model.UserType };
+        var user = new AppUser { FullName = fullName, Email = email, UserType = model.UserType };
         user.PasswordHash = hasher.HashPassword(user, model.Password);
         db.Users.Add(user);
         await db.SaveChangesAsync();

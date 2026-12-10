@@ -12,7 +12,7 @@
         <form asp-action="Register" method="post">
             <div class="form-field"><label asp-for="FullName" class="field-label">Full name</label><input asp-for="FullName" class="field" placeholder="e.g. Juan Dela Cruz" autocomplete="name" /><span asp-validation-for="FullName" class="field-validation-error"></span></div>
             <div class="form-field"><label asp-for="Email" class="field-label">Institutional email</label><input asp-for="Email" class="field" placeholder="you@@pup.edu.ph" autocomplete="email" /><span asp-validation-for="Email" class="field-validation-error"></span><div class="help-text">Registration is limited to the campus email domain.</div></div>
-            <div class="form-field"><label asp-for="UserType" class="field-label">I am a</label><select asp-for="UserType" class="select"><option>Student</option><option>Faculty</option></select></div>
+            <div class="form-field"><label asp-for="UserType" class="field-label">I am a</label><select asp-for="UserType" class="select"><option>Student</option><option>Faculty</option></select><span asp-validation-for="UserType" class="field-validation-error"></span></div>
             <div class="form-grid">
                 <div class="form-field"><label asp-for="Password" class="field-label">Password</label><input asp-for="Password" class="field" placeholder="8+ chars, upper, lower, number, symbol" autocomplete="new-password" /><span asp-validation-for="Password" class="field-validation-error"></span></div>
                 <div class="form-field"><label asp-for="ConfirmPassword" class="field-label">Confirm password</label><input asp-for="ConfirmPassword" class="field" placeholder="Repeat password" autocomplete="new-password" /><span asp-validation-for="ConfirmPassword" class="field-validation-error"></span></div>
@@ -22,3 +22,4 @@
         <div class="auth-foot">Already have an account? <a asp-action="Login">Sign in</a></div>
     </section>
 </div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

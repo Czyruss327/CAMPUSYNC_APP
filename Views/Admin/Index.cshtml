@@ -17,7 +17,7 @@
                 <div><h3>@r.RequesterName <span class="help-text">· @(r.UserId.HasValue ? "Campus user" : "Walk-in")</span></h3><p><strong>@r.Room?.Name</strong> · @r.StartAt.ToString("ddd, MMM d · h:mm tt")–@r.EndAt.ToString("h:mm tt")</p><p class="purpose">@r.Purpose · @r.Participants participants</p></div>
                 <div class="review-actions">
                     <form asp-action="Review" method="post"><input type="hidden" name="id" value="@r.Id" /><input type="hidden" name="decision" value="approve" /><button class="btn btn-primary btn-small">Approve</button></form>
-                    <form asp-action="Review" method="post" class="reject-form"><input type="hidden" name="id" value="@r.Id" /><input type="hidden" name="decision" value="reject" /><input class="field" name="reason" required placeholder="Reason required" aria-label="Rejection reason" style="max-width:190px;padding:7px 10px" /><button class="btn btn-danger btn-small">Reject</button></form>
+                    <form asp-action="Review" method="post" class="reject-form"><input type="hidden" name="id" value="@r.Id" /><input type="hidden" name="decision" value="reject" /><input class="field" name="reason" required maxlength="500" placeholder="Reason required" aria-label="Rejection reason" style="max-width:190px;padding:7px 10px" /><button class="btn btn-danger btn-small">Reject</button></form>
                 </div>
             </article>
         }

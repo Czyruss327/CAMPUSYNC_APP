@@ -17,6 +17,7 @@ public sealed class HomeController(CampusDbContext db) : Controller
         ViewBag.Pending = reservations.Count(x => x.Status == ReservationStatus.Pending);
         ViewBag.Approved = reservations.Count(x => x.Status == ReservationStatus.Approved);
         ViewBag.Rejected = reservations.Count(x => x.Status == ReservationStatus.Rejected);
+        ViewBag.Cancelled = reservations.Count(x => x.Status == ReservationStatus.Cancelled);
         return View(reservations.Take(5).ToList());
     }
 

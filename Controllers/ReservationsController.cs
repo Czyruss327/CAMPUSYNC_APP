@@ -34,6 +34,7 @@ public sealed class ReservationsController(CampusDbContext db, IConfiguration co
         var room = await db.Rooms.FirstOrDefaultAsync(x => x.Id == model.RoomId && x.IsActive);
         if (room is null) return NotFound();
         ViewBag.Room = room;
+        if (!ModelState.IsValid) return View(model);
         var start = model.Date.Date.Add(model.StartTime);
         var end = model.Date.Date.Add(model.EndTime);
         await ValidateBooking(model, room, start, end);
@@ -64,6 +65,12 @@ public sealed class ReservationsController(CampusDbContext db, IConfiguration co
     {
         var r = await OwnedPending(id);
         if (r is null) return NotFound();
+        if (!ModelState.IsValid)
+        {
+            ViewBag.Room = r.Room;
+            ViewBag.Rooms = await db.Rooms.Where(x => x.IsActive).OrderBy(x => x.Name).ToListAsync();
+            return View(model);
+        }
         var room = await db.Rooms.FirstOrDefaultAsync(x => x.Id == model.RoomId && x.IsActive);
         if (room is null) { ModelState.AddModelError(nameof(model.RoomId), "Choose an active room."); }
         else
@@ -99,6 +106,8 @@ public sealed class ReservationsController(CampusDbContext db, IConfiguration co
 
     private async Task ValidateBooking(ReservationForm model, Room room, DateTime start, DateTime end, int? ignoreId = null)
     {
+        if (model.Purpose.Trim().Length < 3)
+            ModelState.AddModelError(nameof(model.Purpose), "Enter a purpose with at least 3 non-space characters.");
         if (model.Date.Date < CampusTime.Today) ModelState.AddModelError(nameof(model.Date), "Choose today or a future date.");
         if (end <= start) ModelState.AddModelError(nameof(model.EndTime), "End time must be later than start time.");
         if (model.Participants > room.Capacity) ModelState.AddModelError(nameof(model.Participants), $"This room holds up to {room.Capacity} people.");

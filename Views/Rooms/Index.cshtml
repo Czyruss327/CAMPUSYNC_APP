@@ -20,7 +20,7 @@ else
         <article class="room-card">
             <div class="room-card-top"><span class="room-code">@r.Code</span><span class="eyebrow">@r.Category?.Name</span></div>
             <h2>@r.Name</h2><p>⌖ @r.Location</p>
-            <div class="room-meta"><span>♧ @r.Capacity seats</span>@if(r.IsAirConditioned){<span>❄ Air-conditioned</span>}</div>
+            <div class="room-meta"><span>♧ @r.Capacity seats</span><span class="room-active-status">Active</span>@if(r.IsAirConditioned){<span>❄ Air-conditioned</span>}</div>
             <a class="btn btn-outline" asp-action="Details" asp-route-id="@r.Id">Check availability <span aria-hidden="true">→</span></a>
         </article>
     }

@@ -5,6 +5,7 @@ CAMPUSYNC is a room reservation and management app for the PUP Santa Rosa campus
 ## Included
 
 - Student/faculty account registration and sign-in; new registrations can only get the User role.
+- Login requires choosing Admin or User, and the chosen role must match the signed-in account; public registration cannot create admins.
 - Password hashing with ASP.NET Core Identity's `PasswordHasher`, signed role claims, a 30-minute idle session, and role-protected controller actions.
 - Room browsing, name/code/location search, category filters, capacity and room details.
 - Per-date availability view; only Approved reservations block a time.
@@ -12,7 +13,10 @@ CAMPUSYNC is a room reservation and management app for the PUP Santa Rosa campus
 - User dashboard and reservation history, including editing and cancelling Pending requests and seeing rejection reasons.
 - Downloadable, one-page PDF occupancy slips for Approved reservations, with the reservation owner, room, activity, participants, approver, and a reference number.
 - Admin queue with required rejection reasons and an Approved-reservation conflict recheck during approval.
-- Admin room and category management, user list, all-reservations filters, and approved admin-created reservations for registered users or walk-ins.
+- Full CRUD for rooms and categories: administrators can add, view, and edit them; rooms with reservation history are deactivated instead of deleted, and categories with rooms cannot be deleted.
+- User accounts can be registered and viewed by admins. Account editing and deletion are not exposed; reservation history remains linked to preserve audit records.
+- Reservation records can be created and viewed, pending requests can be edited, and cancellation marks a request Cancelled instead of deleting its history.
+- Admin all-reservations filters and approved admin-created reservations for registered users or walk-ins.
 - SQL Server EF Core code-first migrations and seeded categories, rooms, a sample user, and a demo admin.
 - Philippine Standard Time handling for app dates and times.
 

@@ -31,6 +31,12 @@ public sealed class AdminController(CampusDbContext db, IConfiguration config) :
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Review(int id, string decision, string? reason)
     {
+        reason = reason?.Trim();
+        if (decision == "reject" && (string.IsNullOrWhiteSpace(reason) || reason.Length > 500))
+        {
+            TempData["Error"] = "Enter a rejection reason between 1 and 500 characters.";
+            return RedirectToAction(nameof(Index));
+        }
         await using var transaction = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
         var r = await db.Reservations.FirstOrDefaultAsync(x => x.Id == id && x.Status == ReservationStatus.Pending);
         if (r is null) return NotFound();
@@ -48,13 +54,8 @@ public sealed class AdminController(CampusDbContext db, IConfiguration config) :
         }
         else if (decision == "reject")
         {
-            if (string.IsNullOrWhiteSpace(reason))
-            {
-                TempData["Error"] = "Enter a reason before rejecting the request.";
-                return RedirectToAction(nameof(Index));
-            }
             r.Status = ReservationStatus.Rejected;
-            r.RejectionReason = reason.Trim();
+            r.RejectionReason = reason;
         }
         else return BadRequest();
         await db.SaveChangesAsync();
@@ -72,12 +73,20 @@ public sealed class AdminController(CampusDbContext db, IConfiguration config) :
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> SaveRoom(RoomForm model)
     {
+        var code = (model.Code ?? "").Trim().ToUpperInvariant();
+        var name = (model.Name ?? "").Trim();
+        var location = (model.Location ?? "").Trim();
+        if (code.Length is < 1 or > 20) ModelState.AddModelError(nameof(model.Code), "Room code is required and must be at most 20 characters.");
+        if (name.Length is < 2 or > 120) ModelState.AddModelError(nameof(model.Name), "Room name must be 2–120 characters after trimming.");
+        if (location.Length is < 2 or > 180) ModelState.AddModelError(nameof(model.Location), "Location must be 2–180 characters after trimming.");
         if (!ModelState.IsValid)
         {
-            TempData["Error"] = "Room details are incomplete or invalid.";
+            var errors = ModelState.Values.SelectMany(value => value.Errors)
+                .Select(error => error.ErrorMessage).Where(message => !string.IsNullOrWhiteSpace(message));
+            TempData["Error"] = string.Join(" ", errors.DefaultIfEmpty("Check the room details and try again."));
             return RedirectToAction(nameof(Rooms));
         }
-        if (await db.Rooms.AnyAsync(x => x.Code == model.Code.Trim() && x.Id != model.Id))
+        if (await db.Rooms.AnyAsync(x => x.Code.ToUpper() == code && x.Id != model.Id))
         {
             TempData["Error"] = "That room code is already in use.";
             return RedirectToAction(nameof(Rooms));
@@ -89,7 +98,7 @@ public sealed class AdminController(CampusDbContext db, IConfiguration config) :
         }
         var room = model.Id.HasValue ? await db.Rooms.FindAsync(model.Id.Value) : new Room();
         if (room is null) return NotFound();
-        room.Code = model.Code.Trim().ToUpper(); room.Name = model.Name.Trim(); room.Location = model.Location.Trim();
+        room.Code = code; room.Name = name; room.Location = location;
         room.Capacity = model.Capacity; room.CategoryId = model.CategoryId; room.IsActive = model.IsActive; room.IsAirConditioned = model.IsAirConditioned;
         if (!model.Id.HasValue) db.Rooms.Add(room);
         await db.SaveChangesAsync();
@@ -120,7 +129,7 @@ public sealed class AdminController(CampusDbContext db, IConfiguration config) :
     public async Task<IActionResult> AddCategory(string name)
     {
         name = (name ?? "").Trim();
-        if (name.Length is < 2 or > 80 || await db.Categories.AnyAsync(x => x.Name == name))
+        if (name.Length is < 2 or > 80 || await db.Categories.AnyAsync(x => x.Name.ToUpper() == name.ToUpper()))
             TempData["Error"] = "Enter a unique category name (2–80 characters).";
         else { db.Categories.Add(new RoomCategory { Name = name }); await db.SaveChangesAsync(); TempData["Success"] = "Category added."; }
         return RedirectToAction(nameof(Rooms));
@@ -132,7 +141,7 @@ public sealed class AdminController(CampusDbContext db, IConfiguration config) :
         name = (name ?? "").Trim();
         var category = await db.Categories.FindAsync(id);
         if (category is null) return NotFound();
-        if (name.Length is < 2 or > 80 || await db.Categories.AnyAsync(x => x.Name == name && x.Id != id))
+        if (name.Length is < 2 or > 80 || await db.Categories.AnyAsync(x => x.Name.ToUpper() == name.ToUpper() && x.Id != id))
             TempData["Error"] = "Enter a unique category name (2–80 characters).";
         else { category.Name = name; await db.SaveChangesAsync(); TempData["Success"] = "Category updated."; }
         return RedirectToAction(nameof(Rooms));
@@ -163,12 +172,15 @@ public sealed class AdminController(CampusDbContext db, IConfiguration config) :
         var room = await db.Rooms.FirstOrDefaultAsync(x => x.Id == model.RoomId && x.IsActive);
         var user = model.UserId.HasValue ? await db.Users.FindAsync(model.UserId.Value) : null;
         if (room is null) ModelState.AddModelError(nameof(model.RoomId), "Choose an active room.");
-        if (model.UserId.HasValue && user is null) ModelState.AddModelError(nameof(model.UserId), "Choose a registered user.");
+        if (model.UserId.HasValue && (user is null || user.UserType == "Admin")) ModelState.AddModelError(nameof(model.UserId), "Choose a registered student or faculty member.");
         if (!model.UserId.HasValue && string.IsNullOrWhiteSpace(model.WalkInName)) ModelState.AddModelError(nameof(model.WalkInName), "Enter the walk-in person's name.");
+        if (model.UserId.HasValue && !string.IsNullOrWhiteSpace(model.WalkInName)) ModelState.AddModelError(nameof(model.WalkInName), "Choose either a registered user or a walk-in requester, not both.");
+        if (!ModelState.IsValid) { await LoadReservationLists(); return View(model); }
         var start = model.Date.Date.Add(model.StartTime); var end = model.Date.Date.Add(model.EndTime);
         if (model.Date.Date < CampusTime.Today) ModelState.AddModelError(nameof(model.Date), "Date cannot be in the past.");
         if (end <= start) ModelState.AddModelError(nameof(model.EndTime), "End time must follow start time.");
-        if (string.IsNullOrWhiteSpace(model.Purpose) || model.Purpose.Length > 500) ModelState.AddModelError(nameof(model.Purpose), "Enter a purpose (up to 500 characters).");
+        if (model.Purpose.Trim().Length < 3 || model.Purpose.Trim().Length > 500) ModelState.AddModelError(nameof(model.Purpose), "Enter a purpose with 3–500 non-space characters.");
+        if (model.UserId is null && (model.WalkInName?.Trim().Length ?? 0) is < 2 or > 140) ModelState.AddModelError(nameof(model.WalkInName), "Walk-in name must be 2–140 characters.");
         if (model.Participants < 1) ModelState.AddModelError(nameof(model.Participants), "Participants must be at least one.");
         if (room is not null && model.Participants > room.Capacity) ModelState.AddModelError(nameof(model.Participants), $"This room holds up to {room.Capacity} people.");
         if (TimeSpan.TryParse(config["OperatingHoursStart"], out var opens) && model.StartTime < opens) ModelState.AddModelError(nameof(model.StartTime), $"Room reservations open at {opens.ToString(@"hh\:mm")}.");

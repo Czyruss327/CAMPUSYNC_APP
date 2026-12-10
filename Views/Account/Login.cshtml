@@ -11,7 +11,14 @@
         @if (TempData["Success"] is string success) { <div class="flash flash-success">@success</div> }
         <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
         <form asp-action="Login" method="post">
-            <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+            <div class="form-field">
+                <span class="field-label">Sign in as</span>
+                <div class="role-choice" role="group" aria-label="Choose account type">
+                    <label class="role-option"><input asp-for="LoginAs" type="radio" value="User" /><span>User (Student / Faculty)</span></label>
+                    <label class="role-option"><input asp-for="LoginAs" type="radio" value="Admin" /><span>Admin</span></label>
+                </div>
+                <span asp-validation-for="LoginAs" class="field-validation-error"></span>
+            </div>
             <div class="form-field"><label asp-for="Email" class="field-label">Institutional email</label><input asp-for="Email" class="field" placeholder="you@@pup.edu.ph" autocomplete="username" /><span asp-validation-for="Email" class="field-validation-error"></span></div>
             <div class="form-field"><label asp-for="Password" class="field-label">Password</label><input asp-for="Password" class="field" placeholder="Enter your password" autocomplete="current-password" /><span asp-validation-for="Password" class="field-validation-error"></span></div>
             <button class="btn btn-primary" type="submit">Sign in <span aria-hidden="true">→</span></button>
@@ -20,3 +27,4 @@
         <div class="help-text" style="text-align:center;margin-top:20px">Demo admin: admin@@test.com · admin123</div>
     </section>
 </div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }
