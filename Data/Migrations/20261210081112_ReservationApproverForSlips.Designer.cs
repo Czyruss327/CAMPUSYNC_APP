@@ -187,7 +187,7 @@ namespace Campusync.Data.Migrations
                     b.HasOne("Campusync.Models.AppUser", "ApprovedByUser")
                         .WithMany()
                         .HasForeignKey("ApprovedByUserId")
-                        .OnDelete(DeleteBehavior.SetNull);
+                        .OnDelete(DeleteBehavior.NoAction);
 
                     b.HasOne("Campusync.Models.Room", "Room")
                         .WithMany()

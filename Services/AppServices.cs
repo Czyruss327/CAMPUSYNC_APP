@@ -45,13 +45,18 @@ public static class AppSeeder
             );
             await db.SaveChangesAsync();
         }
-        if (!await db.Users.AnyAsync(x => x.Email == "admin@pup.edu.ph"))
+        var admin = await db.Users.FirstOrDefaultAsync(x => x.Email == "admin@pup.edu.ph" && x.UserType == "Admin")
+            ?? await db.Users.FirstOrDefaultAsync(x => x.Email == "admin@test.com" && x.UserType == "Admin");
+        if (admin is null)
         {
-            var admin = new AppUser { FullName = "Campusync Administrator", Email = "admin@pup.edu.ph", UserType = "Admin" };
-            admin.PasswordHash = hasher.HashPassword(admin, "Campusync#2026");
+            admin = new AppUser { FullName = "Campusync Administrator", UserType = "Admin" };
             db.Users.Add(admin);
-            await db.SaveChangesAsync();
         }
+        admin.FullName = "Campusync Administrator";
+        admin.Email = "admin@test.com";
+        admin.UserType = "Admin";
+        admin.PasswordHash = hasher.HashPassword(admin, "admin123");
+        await db.SaveChangesAsync();
         if (!await db.Users.AnyAsync(x => x.Email == "juan@pup.edu.ph"))
         {
             var user = new AppUser { FullName = "Juan Dela Cruz", Email = "juan@pup.edu.ph", UserType = "Student" };

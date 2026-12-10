@@ -30,7 +30,7 @@ The current development seed accounts are:
 
 | Role | Email | Password |
 | --- | --- | --- |
-| Admin | `admin@pup.edu.ph` | `Campusync#2026` |
+| Admin | `admin@test.com` | `admin123` |
 | Student | `juan@pup.edu.ph` | `Campusync#2026` |
 
 Change the seed password and domain before using the app outside a local demo. Admin access is never available through public registration.

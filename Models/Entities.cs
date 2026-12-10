@@ -68,7 +68,7 @@ public sealed class CampusDbContext(DbContextOptions<CampusDbContext> options) :
         model.Entity<Reservation>().Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
         model.Entity<Reservation>().HasIndex(x => new { x.RoomId, x.Status, x.StartAt, x.EndAt });
         model.Entity<Reservation>().HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.SetNull);
-        model.Entity<Reservation>().HasOne(x => x.ApprovedByUser).WithMany().HasForeignKey(x => x.ApprovedByUserId).OnDelete(DeleteBehavior.SetNull);
+        model.Entity<Reservation>().HasOne(x => x.ApprovedByUser).WithMany().HasForeignKey(x => x.ApprovedByUserId).OnDelete(DeleteBehavior.NoAction);
         model.Entity<Reservation>().HasOne(x => x.Room).WithMany().HasForeignKey(x => x.RoomId).OnDelete(DeleteBehavior.Restrict);
     }
 }

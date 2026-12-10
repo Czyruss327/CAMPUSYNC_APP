@@ -27,7 +27,7 @@ namespace Campusync.Data.Migrations
                 column: "ApprovedByUserId",
                 principalTable: "Users",
                 principalColumn: "Id",
-                onDelete: ReferentialAction.SetNull);
+                onDelete: ReferentialAction.NoAction);
         }
 
         /// <inheritdoc />
