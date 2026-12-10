@@ -1,0 +1,28 @@
+@model List<Reservation>
+@{ ViewData["Title"] = "My campus"; }
+<div class="page-heading">
+    <div><span class="eyebrow">PUP Santa Rosa · Personal dashboard</span><h1 class="hero-title">Good day, @User.Identity?.Name?.Split(' ')[0].</h1><p class="page-subtitle">Your campus plans, all in one place.</p></div>
+    <a class="btn btn-primary" asp-controller="Rooms" asp-action="Index">＋ Find a room</a>
+</div>
+<section class="stats-grid">
+    <div class="stat-card"><div class="stat-icon gold">◷</div><div><div class="stat-number">@ViewBag.Pending</div><div class="stat-label">Pending requests</div></div></div>
+    <div class="stat-card"><div class="stat-icon green">✓</div><div><div class="stat-number">@ViewBag.Approved</div><div class="stat-label">Approved reservations</div></div></div>
+    <div class="stat-card"><div class="stat-icon">↗</div><div><div class="stat-number">@ViewBag.Rejected</div><div class="stat-label">Needs another plan</div></div></div>
+</section>
+<section class="panel">
+    <div class="panel-head"><div><h2 class="panel-title">Your reservations</h2><div class="help-text">Keep an eye on every request and its status.</div></div><a class="btn btn-soft btn-small" asp-controller="Reservations" asp-action="Index">See all →</a></div>
+    @if (Model.Count == 0)
+    {
+        <div class="empty-state"><div class="empty-icon">⌂</div><h3>Your next campus plan starts here</h3><p>Browse rooms and check their schedule before sending a request.</p><a class="btn btn-primary" asp-controller="Rooms" asp-action="Index">Explore rooms</a></div>
+    }
+    else
+    {
+        @foreach (var r in Model)
+        {
+            <div class="reservation-row">
+                <div><div class="reservation-title">@r.Room?.Name</div><div class="reservation-detail">@r.StartAt.ToString("ddd, MMM d · h:mm tt")–@r.EndAt.ToString("h:mm tt")</div><div class="reservation-purpose">@r.Purpose @if(r.Status == ReservationStatus.Rejected && !string.IsNullOrWhiteSpace(r.RejectionReason)){<span>· Reason: @r.RejectionReason</span>}</div>@if(r.Status == ReservationStatus.Approved){<a class="btn btn-primary btn-small" style="margin-top:10px" asp-controller="Slips" asp-action="Download" asp-route-id="@r.Id">↓ Download occupancy slip</a>}</div>
+                <span class="status status-@r.Status">@r.Status</span>
+            </div>
+        }
+    }
+</section>

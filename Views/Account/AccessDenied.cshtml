@@ -1,0 +1,2 @@
+@{ ViewData["Title"] = "Access denied"; }
+<div class="error-page"><span class="eyebrow">403 · Access denied</span><h1>That page is not available to your account.</h1><p class="page-subtitle">Your account does not have permission to view this page.</p>@if(User.IsInRole("Admin")){<a class="btn btn-primary" style="margin-top:20px" asp-controller="Admin" asp-action="Index">Back to admin overview</a>}else{<a class="btn btn-primary" style="margin-top:20px" asp-controller="Home" asp-action="Index">Back to dashboard</a>}</div>

@@ -1,0 +1,22 @@
+@model LoginModel
+@{ ViewData["Title"] = "Sign in"; }
+<div class="auth-wrap">
+    <section class="auth-art">
+        <a class="brand" asp-controller="Account" asp-action="Login">CAMPUSYNC<span class="brand-dot">.</span></a>
+        <div><span class="eyebrow">Your campus, your space</span><h2>Make room for what matters.</h2><p>Find a space, choose a time, and let us take care of the schedule.</p></div>
+        <span class="help-text" style="color:#f2dfe1">PUP Santa Rosa · Room Reservation</span>
+    </section>
+    <section class="auth-form-wrap">
+        <h1>Welcome back</h1><p>Sign in to manage your campus reservations.</p>
+        @if (TempData["Success"] is string success) { <div class="flash flash-success">@success</div> }
+        <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+        <form asp-action="Login" method="post">
+            <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+            <div class="form-field"><label asp-for="Email" class="field-label">Institutional email</label><input asp-for="Email" class="field" placeholder="you@@pup.edu.ph" autocomplete="username" /><span asp-validation-for="Email" class="field-validation-error"></span></div>
+            <div class="form-field"><label asp-for="Password" class="field-label">Password</label><input asp-for="Password" class="field" placeholder="Enter your password" autocomplete="current-password" /><span asp-validation-for="Password" class="field-validation-error"></span></div>
+            <button class="btn btn-primary" type="submit">Sign in <span aria-hidden="true">→</span></button>
+        </form>
+        <div class="auth-foot">New to CAMPUSYNC? <a asp-action="Register">Create an account</a></div>
+        <div class="help-text" style="text-align:center;margin-top:20px">Demo: juan@@pup.edu.ph or admin@@pup.edu.ph · Campusync#2026</div>
+    </section>
+</div>

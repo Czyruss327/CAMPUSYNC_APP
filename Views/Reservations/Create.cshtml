@@ -1,0 +1,17 @@
+@model ReservationForm
+@{ ViewData["Title"] = "Request a room"; Room room = ViewBag.Room; }
+<div class="page-heading"><div><span class="eyebrow">New reservation request</span><h1 class="hero-title">Make this room yours.</h1><p class="page-subtitle">@room.Name · @room.Location · Up to @room.Capacity people</p></div><a class="btn btn-soft" asp-controller="Rooms" asp-action="Details" asp-route-id="@room.Id" asp-route-date="@Model.Date.ToString("yyyy-MM-dd")">← Back to room</a></div>
+<section class="panel" style="max-width:790px;margin-inline:auto">
+    <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+    <form asp-action="Create" method="post">
+        <input asp-for="RoomId" type="hidden" />
+        <div class="form-grid">
+            <div class="form-field full"><label asp-for="Date" class="field-label">Date</label><input asp-for="Date" type="date" class="field" min="@CampusTime.Today.ToString("yyyy-MM-dd")" /><span asp-validation-for="Date" class="field-validation-error"></span></div>
+            <div class="form-field"><label asp-for="StartTime" class="field-label">Starts</label><input asp-for="StartTime" type="time" class="field" /><span asp-validation-for="StartTime" class="field-validation-error"></span></div>
+            <div class="form-field"><label asp-for="EndTime" class="field-label">Ends</label><input asp-for="EndTime" type="time" class="field" /><span asp-validation-for="EndTime" class="field-validation-error"></span></div>
+            <div class="form-field full"><label asp-for="Purpose" class="field-label">What is the room for?</label><input asp-for="Purpose" class="field" placeholder="e.g. Group project work" /><span asp-validation-for="Purpose" class="field-validation-error"></span></div>
+            <div class="form-field"><label asp-for="Participants" class="field-label">Number of participants</label><input asp-for="Participants" class="field" min="1" max="@room.Capacity" /><span asp-validation-for="Participants" class="field-validation-error"></span><div class="help-text">This room has capacity for @room.Capacity.</div></div>
+        </div>
+        <div class="form-actions"><button class="btn btn-primary" type="submit">Submit request <span>→</span></button><a class="btn btn-soft" asp-controller="Rooms" asp-action="Index">Cancel</a></div>
+    </form>
+</section>

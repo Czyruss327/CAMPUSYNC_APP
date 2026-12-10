@@ -1,0 +1,24 @@
+@model RegisterModel
+@{ ViewData["Title"] = "Create account"; }
+<div class="auth-wrap">
+    <section class="auth-art">
+        <a class="brand" asp-action="Login">CAMPUSYNC<span class="brand-dot">.</span></a>
+        <div><span class="eyebrow">One campus. More possibility.</span><h2>Your next great idea needs a room.</h2><p>Join the campus community and book learning spaces with a few simple steps.</p></div>
+        <span class="help-text" style="color:#f2dfe1">Student and faculty accounts</span>
+    </section>
+    <section class="auth-form-wrap">
+        <h1>Create your account</h1><p>Use your institutional email to get started.</p>
+        <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+        <form asp-action="Register" method="post">
+            <div class="form-field"><label asp-for="FullName" class="field-label">Full name</label><input asp-for="FullName" class="field" placeholder="e.g. Juan Dela Cruz" autocomplete="name" /><span asp-validation-for="FullName" class="field-validation-error"></span></div>
+            <div class="form-field"><label asp-for="Email" class="field-label">Institutional email</label><input asp-for="Email" class="field" placeholder="you@@pup.edu.ph" autocomplete="email" /><span asp-validation-for="Email" class="field-validation-error"></span><div class="help-text">Registration is limited to the campus email domain.</div></div>
+            <div class="form-field"><label asp-for="UserType" class="field-label">I am a</label><select asp-for="UserType" class="select"><option>Student</option><option>Faculty</option></select></div>
+            <div class="form-grid">
+                <div class="form-field"><label asp-for="Password" class="field-label">Password</label><input asp-for="Password" class="field" placeholder="8+ chars, upper, lower, number, symbol" autocomplete="new-password" /><span asp-validation-for="Password" class="field-validation-error"></span></div>
+                <div class="form-field"><label asp-for="ConfirmPassword" class="field-label">Confirm password</label><input asp-for="ConfirmPassword" class="field" placeholder="Repeat password" autocomplete="new-password" /><span asp-validation-for="ConfirmPassword" class="field-validation-error"></span></div>
+            </div>
+            <button class="btn btn-primary" type="submit">Create account <span aria-hidden="true">→</span></button>
+        </form>
+        <div class="auth-foot">Already have an account? <a asp-action="Login">Sign in</a></div>
+    </section>
+</div>

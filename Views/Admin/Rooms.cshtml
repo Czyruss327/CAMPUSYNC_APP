@@ -1,0 +1,42 @@
+@model List<Room>
+@{ ViewData["Title"] = "Manage rooms"; var categories = (List<RoomCategory>)ViewBag.Categories; }
+<div class="page-heading"><div><span class="eyebrow">Campus spaces</span><h1 class="hero-title">Manage rooms.</h1><p class="page-subtitle">Keep room details, capacities, and categories up to date.</p></div></div>
+<div class="split-grid" style="grid-template-columns:1.3fr .7fr;align-items:start">
+    <section class="panel table-wrap">
+        <div class="panel-head"><h2 class="panel-title">Rooms <span class="badge-count">@Model.Count(x => x.IsActive) active</span></h2></div>
+        <table class="data-table"><thead><tr><th>Room</th><th>Type</th><th>Capacity</th><th>Status</th><th></th></tr></thead><tbody>
+        @foreach(var r in Model){<tr><td><strong>@r.Name</strong><span class="help-text">@r.Code · @r.Location</span></td><td>@r.Category?.Name</td><td>@r.Capacity</td><td>@(r.IsActive ? "Active" : "Inactive")</td><td><details><summary class="btn btn-soft btn-small">Edit</summary>
+            <form asp-action="SaveRoom" method="post" class="form-grid" style="min-width:320px;margin-top:12px">
+                <input type="hidden" name="Id" value="@r.Id" />
+                <div class="form-field"><label class="field-label">Code</label><input class="field" name="Code" value="@r.Code" required /></div>
+                <div class="form-field"><label class="field-label">Name</label><input class="field" name="Name" value="@r.Name" required /></div>
+                <div class="form-field full"><label class="field-label">Location</label><input class="field" name="Location" value="@r.Location" required /></div>
+                <div class="form-field"><label class="field-label">Capacity</label><input class="field" type="number" min="1" name="Capacity" value="@r.Capacity" required /></div>
+                <div class="form-field"><label class="field-label">Category</label><select class="select" name="CategoryId">@foreach(var c in categories){<option value="@c.Id" selected="@(c.Id == r.CategoryId)">@c.Name</option>}</select></div>
+                <label class="check-row"><input type="checkbox" name="IsAirConditioned" value="true" checked="@r.IsAirConditioned" /> Air-conditioned</label>
+                <label class="check-row"><input type="checkbox" name="IsActive" value="true" checked="@r.IsActive" /> Active</label>
+                <button class="btn btn-primary btn-small" type="submit">Save room</button>
+            </form>
+        </details></td></tr>}
+        </tbody></table>
+        @if(Model.Count == 0){<div class="empty-state"><h3>No rooms yet</h3></div>}
+        @foreach(var r in Model.Where(x => x.IsActive)){
+            <form asp-action="RemoveRoom" asp-route-id="@r.Id" method="post" style="display:inline" onsubmit="return confirm('Remove or deactivate @r.Name?')"><button class="text-button" type="submit">Remove @r.Code</button></form>
+        }
+    </section>
+    <div>
+        <section class="panel"><h2 class="panel-title">Add a room</h2><form asp-action="SaveRoom" method="post" style="margin-top:16px">
+            <div class="form-field"><label class="field-label">Room code</label><input class="field" name="Code" placeholder="e.g. 205" required /></div>
+            <div class="form-field"><label class="field-label">Room name</label><input class="field" name="Name" placeholder="e.g. Room 205" required /></div>
+            <div class="form-field"><label class="field-label">Location</label><input class="field" name="Location" placeholder="Building · floor" required /></div>
+            <div class="form-grid"><div class="form-field"><label class="field-label">Capacity</label><input class="field" name="Capacity" type="number" min="1" value="30" required /></div><div class="form-field"><label class="field-label">Category</label><select class="select" name="CategoryId" required>@foreach(var c in categories){<option value="@c.Id">@c.Name</option>}</select></div></div>
+            <label class="check-row"><input type="checkbox" name="IsAirConditioned" value="true" /> Air-conditioned</label><input type="hidden" name="IsActive" value="true" />
+            <button class="btn btn-primary" type="submit" style="margin-top:16px">Add room</button>
+        </form></section>
+        <section class="panel"><h2 class="panel-title">Room categories</h2>
+            @foreach(var c in categories){<div class="reservation-row" style="grid-template-columns:1fr auto;padding:10px 0"><form asp-action="SaveCategory" method="post" class="search-form"><input type="hidden" name="id" value="@c.Id" /><input class="field" name="name" value="@c.Name" required maxlength="80" /><button class="btn btn-soft btn-small">Save</button></form><form asp-action="RemoveCategory" asp-route-id="@c.Id" method="post" onsubmit="return confirm('Remove the @c.Name category?')"><button class="btn btn-danger btn-small" type="submit" disabled="@(c.Rooms.Count > 0)" title="Move rooms to another category first">×</button></form></div>}
+            <form asp-action="AddCategory" method="post" class="search-form" style="margin-top:14px"><input class="field" name="name" placeholder="New category name" required maxlength="80" /><button class="btn btn-primary" type="submit">Add</button></form>
+            <div class="help-text" style="margin-top:8px">A category with assigned rooms can’t be removed until those rooms are reassigned.</div>
+        </section>
+    </div>
+</div>

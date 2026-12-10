@@ -1,0 +1,28 @@
+@model List<Room>
+@{ ViewData["Title"] = "Rooms"; }
+<div class="page-heading"><div><span class="eyebrow">Find your space</span><h1 class="hero-title">Rooms made for getting things done.</h1><p class="page-subtitle">Explore campus spaces and check their schedules before you book.</p></div></div>
+<div class="toolbar">
+    <form class="search-form" method="get">
+        <input class="field" type="search" name="q" value="@ViewBag.Query" placeholder="Search by room, code, or location…" />
+        <select class="select filter-select" name="category"><option value="">All room types</option>@foreach (RoomCategory c in ViewBag.Categories) { <option value="@c.Id" selected="@(ViewBag.Category == c.Id)">@c.Name</option> }</select>
+        <button class="btn btn-primary" type="submit">Search</button>
+    </form>
+</div>
+@if (Model.Count == 0)
+{
+    <section class="panel empty-state"><div class="empty-icon">⌕</div><h3>No rooms match that search</h3><p>Try a different name or remove the category filter.</p><a class="btn btn-soft" asp-action="Index">Clear filters</a></section>
+}
+else
+{
+    <div class="room-grid">
+    @foreach (var r in Model)
+    {
+        <article class="room-card">
+            <div class="room-card-top"><span class="room-code">@r.Code</span><span class="eyebrow">@r.Category?.Name</span></div>
+            <h2>@r.Name</h2><p>⌖ @r.Location</p>
+            <div class="room-meta"><span>♧ @r.Capacity seats</span>@if(r.IsAirConditioned){<span>❄ Air-conditioned</span>}</div>
+            <a class="btn btn-outline" asp-action="Details" asp-route-id="@r.Id">Check availability <span aria-hidden="true">→</span></a>
+        </article>
+    }
+    </div>
+}

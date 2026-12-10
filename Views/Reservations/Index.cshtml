@@ -1,0 +1,20 @@
+@model List<Reservation>
+@{ ViewData["Title"] = "My reservations"; }
+<div class="page-heading"><div><span class="eyebrow">Your booking history</span><h1 class="hero-title">My reservations.</h1><p class="page-subtitle">Track requests, manage pending plans, and see what’s been approved.</p></div><a class="btn btn-primary" asp-controller="Rooms" asp-action="Index">＋ Reserve a room</a></div>
+<section class="panel">
+    <div class="panel-head"><h2 class="panel-title">All requests <span class="badge-count">@Model.Count</span></h2></div>
+    @if(Model.Count == 0){<div class="empty-state"><div class="empty-icon">⌂</div><h3>No reservations yet</h3><p>Your room requests will appear here.</p><a class="btn btn-primary" asp-controller="Rooms" asp-action="Index">Browse rooms</a></div>}
+    else
+    {
+        @foreach(var r in Model)
+        {
+            <div class="reservation-row">
+                <div><div class="reservation-title">@r.Room?.Name <span class="room-code" style="margin-left:6px">@r.Room?.Code</span></div><div class="reservation-detail">@r.StartAt.ToString("ddd, MMM d · h:mm tt")–@r.EndAt.ToString("h:mm tt")</div><div class="reservation-purpose">@r.Purpose · @r.Participants participants @if(r.Status == ReservationStatus.Rejected && !string.IsNullOrWhiteSpace(r.RejectionReason)){<div class="help-text" style="color:var(--red)">Reason: @r.RejectionReason</div>}</div>
+                    @if(r.Status == ReservationStatus.Pending){<div class="table-actions" style="margin-top:10px"><a class="btn btn-outline btn-small" asp-action="Edit" asp-route-id="@r.Id">Edit</a><form asp-action="Cancel" asp-route-id="@r.Id" method="post" onsubmit="return confirm('Cancel this pending request?')"><button class="btn btn-danger btn-small" type="submit">Cancel request</button></form></div>}
+                    @if(r.Status == ReservationStatus.Approved){<div style="margin-top:10px"><a class="btn btn-primary btn-small" asp-controller="Slips" asp-action="Download" asp-route-id="@r.Id">↓ Download occupancy slip (PDF)</a></div>}
+                </div>
+                <span class="status status-@r.Status">@r.Status</span>
+            </div>
+        }
+    }
+</section>

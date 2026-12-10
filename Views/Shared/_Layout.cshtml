@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#81202e" />
+    <title>@ViewData["Title"] · CAMPUSYNC</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" asp-controller="Home" asp-action="Index">CAMPUSYNC<span class="brand-dot">.</span></a>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <nav class="main-nav">
+            @if (User.IsInRole("Admin"))
+            {
+                <a asp-controller="Admin" asp-action="Index">Overview</a>
+                <a asp-controller="Admin" asp-action="AllReservations">Reservations</a>
+                <a asp-controller="Admin" asp-action="Rooms">Rooms</a>
+                <a asp-controller="Admin" asp-action="Users">Users</a>
+            }
+            else
+            {
+                <a asp-controller="Home" asp-action="Index">Home</a>
+                <a asp-controller="Rooms" asp-action="Index">Rooms</a>
+                <a asp-controller="Reservations" asp-action="Index">My reservations</a>
+            }
+        </nav>
+        <div class="header-user">
+            <span class="avatar">@User.Identity.Name?.Substring(0, 1).ToUpper()</span>
+            <span class="user-name">@User.Identity.Name</span>
+            <form asp-controller="Account" asp-action="Logout" method="post"><button class="text-button" type="submit">Log out</button></form>
+        </div>
+    }
+    else
+    {
+        <nav class="main-nav">
+            <a asp-controller="Account" asp-action="Login">Log in</a>
+            <a class="nav-cta" asp-controller="Account" asp-action="Register">Create account</a>
+        </nav>
+    }
+</header>
+<main class="page-shell">
+    @if (TempData["Success"] is string success) { <div class="flash flash-success" role="status">@success</div> }
+    @if (TempData["Error"] is string error) { <div class="flash flash-error" role="alert">@error</div> }
+    @RenderBody()
+</main>
+<footer class="site-footer"><span>Made for the PUP Santa Rosa campus</span><span>© @CampusTime.Now.Year CAMPUSYNC</span></footer>
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

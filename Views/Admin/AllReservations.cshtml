@@ -1,0 +1,17 @@
+@model List<Reservation>
+@{ ViewData["Title"] = "All reservations"; }
+<div class="page-heading"><div><span class="eyebrow">Campus operations</span><h1 class="hero-title">Reservations.</h1><p class="page-subtitle">Every request and approved room booking in one place.</p></div><a class="btn btn-primary" asp-action="CreateReservation">＋ Create reservation</a></div>
+<form method="get" class="toolbar">
+    <select class="select filter-select" name="status"><option value="">All statuses</option>@foreach(var s in Enum.GetValues<ReservationStatus>()){<option value="@s" selected="@(ViewBag.Status?.ToString() == s.ToString())">@s</option>}</select>
+    <input class="field filter-select" type="date" name="date" value="@ViewBag.Date" />
+    <button class="btn btn-primary">Filter</button><a class="btn btn-soft" asp-action="AllReservations">Clear</a>
+</form>
+<section class="panel table-wrap">
+    @if(Model.Count == 0){<div class="empty-state"><h3>No reservations found</h3><p>Adjust the filters to see more requests.</p></div>}
+    else
+    {
+        <table class="data-table"><thead><tr><th>Requester</th><th>Room & purpose</th><th>Date & time</th><th>Participants</th><th>Status</th></tr></thead><tbody>
+        @foreach(var r in Model){<tr><td><strong>@r.RequesterName</strong><span class="help-text">@(r.UserId.HasValue ? "Registered user" : "Walk-in")</span></td><td><strong>@r.Room?.Name</strong><span class="help-text">@r.Purpose</span></td><td>@r.StartAt.ToString("MMM d, yyyy")<span class="help-text">@r.StartAt.ToString("h:mm tt")–@r.EndAt.ToString("h:mm tt")</span></td><td>@r.Participants</td><td><span class="status status-@r.Status">@r.Status</span>@if(r.Status == ReservationStatus.Rejected && !string.IsNullOrWhiteSpace(r.RejectionReason)){<div class="help-text">@r.RejectionReason</div>}@if(r.Status == ReservationStatus.Approved){<div style="margin-top:7px"><a class="btn btn-primary btn-small" asp-controller="Slips" asp-action="Download" asp-route-id="@r.Id">↓ PDF slip</a></div>}</td></tr>}
+        </tbody></table>
+    }
+</section>

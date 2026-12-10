@@ -1,0 +1,3 @@
+@model ErrorViewModel
+@{ ViewData["Title"] = "Something went wrong"; }
+<div class="error-page"><span class="eyebrow">A quick pause</span><h1>We couldn’t load that page.</h1><p class="page-subtitle">Please try again in a moment. If it keeps happening, share this request code with your campus administrator.</p>@if(Model.ShowRequestId){<p class="help-text">Request code: @Model.RequestId</p>}<a class="btn btn-primary" style="margin-top:18px" asp-controller="Home" asp-action="Index">Back to Campusync</a></div>

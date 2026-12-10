@@ -1,0 +1,21 @@
+@model AdminReservationForm
+@{ ViewData["Title"] = "Create reservation"; }
+<div class="page-heading"><div><span class="eyebrow">Admin-created booking</span><h1 class="hero-title">Create a reservation.</h1><p class="page-subtitle">For a registered campus user or someone visiting in person.</p></div></div>
+<section class="panel" style="max-width:820px;margin-inline:auto">
+    <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+    <form asp-action="CreateReservation" method="post">
+        <div class="form-grid">
+            <div class="form-field full"><label class="field-label">Requester type</label><select class="select" id="requesterType"><option value="walkin">Walk-in</option><option value="user">Registered user</option></select></div>
+            <div class="form-field full" id="walkinName"><label class="field-label">Walk-in name</label><input class="field" name="WalkInName" value="@Model.WalkInName" placeholder="Person's full name" /></div>
+            <div class="form-field full" id="registeredUser" style="display:none"><label class="field-label">Registered user</label><select class="select" name="UserId"><option value="">Choose a user</option>@foreach(AppUser u in ViewBag.Users){<option value="@u.Id" selected="@(Model.UserId == u.Id)">@u.FullName · @u.Email</option>}</select></div>
+            <div class="form-field full"><label asp-for="RoomId" class="field-label">Room</label><select asp-for="RoomId" class="select"><option value="">Choose a room</option>@foreach(Room r in ViewBag.Rooms){<option value="@r.Id">@r.Name · @r.Capacity seats</option>}</select><span asp-validation-for="RoomId" class="field-validation-error"></span></div>
+            <div class="form-field full"><label asp-for="Date" class="field-label">Date</label><input asp-for="Date" type="date" class="field" min="@CampusTime.Today.ToString("yyyy-MM-dd")" /></div>
+            <div class="form-field"><label asp-for="StartTime" class="field-label">Starts</label><input asp-for="StartTime" type="time" class="field" /></div>
+            <div class="form-field"><label asp-for="EndTime" class="field-label">Ends</label><input asp-for="EndTime" type="time" class="field" /></div>
+            <div class="form-field full"><label asp-for="Purpose" class="field-label">Purpose</label><input asp-for="Purpose" class="field" placeholder="What is the room for?" required /></div>
+            <div class="form-field"><label asp-for="Participants" class="field-label">Participants</label><input asp-for="Participants" class="field" type="number" min="1" required /></div>
+        </div>
+        <div class="form-actions"><button class="btn btn-primary">Create approved reservation</button><a class="btn btn-soft" asp-action="Index">Cancel</a></div>
+    </form>
+</section>
+@section Scripts { <script>document.getElementById('requesterType').addEventListener('change',e=>{const user=e.target.value==='user';document.getElementById('registeredUser').style.display=user?'block':'none';document.getElementById('walkinName').style.display=user?'none':'block';});</script> }

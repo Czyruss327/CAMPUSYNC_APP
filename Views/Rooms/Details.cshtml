@@ -1,0 +1,31 @@
+@model Room
+@{ ViewData["Title"] = Model.Name; var selected = (DateTime)ViewBag.SelectedDate; var bookings = (List<Reservation>)ViewBag.Reservations; }
+<div class="room-hero">
+    <div><span class="eyebrow">@Model.Category?.Name · Room @Model.Code</span><h1 class="hero-title">@Model.Name</h1><p class="page-subtitle">⌖ @Model.Location</p></div>
+    <div class="room-hero-meta"><span>♧ @Model.Capacity seats</span>@if(Model.IsAirConditioned){<span>❄ Air-conditioned</span>}</div>
+</div>
+<div class="split-grid">
+    <section class="panel">
+        <div class="panel-head"><div><h2 class="panel-title">Room schedule</h2><div class="help-text">Only approved reservations block a time.</div></div></div>
+        <form method="get" class="date-bar"><input class="field" type="date" name="date" value="@selected.ToString("yyyy-MM-dd")" min="@CampusTime.Today.ToString("yyyy-MM-dd")" /><button class="btn btn-soft" type="submit">Check date</button></form>
+        @if(bookings.Count == 0)
+        {
+            <div class="slot available" style="margin-top:16px"><span class="slot-label">No approved bookings yet</span><span>Available</span></div>
+        }
+        else
+        {
+            <div class="slot-list">
+            @foreach(var r in bookings){<div class="slot approved"><span class="slot-label">@r.StartAt.ToString("h:mm tt")–@r.EndAt.ToString("h:mm tt")</span><span>Reserved</span></div>}
+            </div>
+        }
+        <p class="help-text" style="margin-top:14px">Pending requests do not block the room. The administrator checks the schedule again when approving a request.</p>
+    </section>
+    <section class="panel">
+        <div class="panel-head"><div><h2 class="panel-title">Request this room</h2><div class="help-text">Your request remains pending until an admin reviews it.</div></div></div>
+        <form asp-controller="Reservations" asp-action="Create" method="get">
+            <input type="hidden" name="roomId" value="@Model.Id" /><input type="hidden" name="date" value="@selected.ToString("yyyy-MM-dd")" />
+            <div class="form-field"><label class="field-label">Selected date</label><div class="field" style="background:#f7f8fa">@selected.ToString("dddd, MMMM d, yyyy")</div></div>
+            <div class="form-actions"><button class="btn btn-primary" type="submit">Continue to request <span>→</span></button><a class="btn btn-soft" asp-action="Index">Back to rooms</a></div>
+        </form>
+    </section>
+</div>

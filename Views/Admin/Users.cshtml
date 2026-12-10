@@ -1,0 +1,4 @@
+@model List<AppUser>
+@{ ViewData["Title"] = "Users"; }
+<div class="page-heading"><div><span class="eyebrow">Campus directory</span><h1 class="hero-title">Registered users.</h1><p class="page-subtitle">Accounts that can submit room requests.</p></div></div>
+<section class="panel table-wrap"><table class="data-table"><thead><tr><th>Name</th><th>Email</th><th>Account type</th></tr></thead><tbody>@foreach(var u in Model){<tr><td><strong>@u.FullName</strong></td><td>@u.Email</td><td>@(u.UserType == "Admin" ? "Administrator" : u.UserType)</td></tr>}</tbody></table></section>

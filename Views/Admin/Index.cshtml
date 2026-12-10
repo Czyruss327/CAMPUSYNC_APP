@@ -1,0 +1,25 @@
+@model List<Reservation>
+@{ ViewData["Title"] = "Admin overview"; }
+<div class="admin-intro"><div><span class="eyebrow">Campus operations</span><h1 class="hero-title">Good morning, admin.</h1><p class="page-subtitle">Here’s what needs attention across your spaces.</p></div><a class="btn btn-primary" asp-action="CreateReservation">＋ Create reservation</a></div>
+<section class="stats-grid">
+    <div class="stat-card"><div class="stat-icon gold">◷</div><div><div class="stat-number">@ViewBag.PendingCount</div><div class="stat-label">Waiting for review</div></div></div>
+    <div class="stat-card"><div class="stat-icon green">⌂</div><div><div class="stat-number">@ViewBag.RoomCount</div><div class="stat-label">Active rooms</div></div></div>
+    <div class="stat-card"><div class="stat-icon">♙</div><div><div class="stat-number">@ViewBag.UserCount</div><div class="stat-label">Registered users</div></div></div>
+</section>
+<section class="panel">
+    <div class="panel-head"><div><h2 class="panel-title">Pending requests <span class="badge-count">@Model.Count</span></h2><div class="help-text">Review details and approve or reject with a reason.</div></div><a class="btn btn-soft btn-small" asp-action="AllReservations">All reservations →</a></div>
+    @if(Model.Count == 0){<div class="empty-state"><div class="empty-icon">✓</div><h3>All caught up</h3><p>There are no requests waiting for review.</p></div>}
+    else
+    {
+        @foreach(var r in Model)
+        {
+            <article class="review-card">
+                <div><h3>@r.RequesterName <span class="help-text">· @(r.UserId.HasValue ? "Campus user" : "Walk-in")</span></h3><p><strong>@r.Room?.Name</strong> · @r.StartAt.ToString("ddd, MMM d · h:mm tt")–@r.EndAt.ToString("h:mm tt")</p><p class="purpose">@r.Purpose · @r.Participants participants</p></div>
+                <div class="review-actions">
+                    <form asp-action="Review" method="post"><input type="hidden" name="id" value="@r.Id" /><input type="hidden" name="decision" value="approve" /><button class="btn btn-primary btn-small">Approve</button></form>
+                    <form asp-action="Review" method="post" class="reject-form"><input type="hidden" name="id" value="@r.Id" /><input type="hidden" name="decision" value="reject" /><input class="field" name="reason" required placeholder="Reason required" aria-label="Rejection reason" style="max-width:190px;padding:7px 10px" /><button class="btn btn-danger btn-small">Reject</button></form>
+                </div>
+            </article>
+        }
+    }
+</section>
